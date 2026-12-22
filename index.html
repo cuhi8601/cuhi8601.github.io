@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>互動小程式總入口｜數學・生活・教學</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f6f7f9;color:#222;margin:0}
+  header{background:#fff;border-bottom:1px solid #e5e7eb;padding:18px 28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  header h1{font-size:1.35rem;margin:0}
+  header h1 span{color:#16a34a}
+  header p{margin:4px 0 0;color:#666;font-size:.9rem}
+  .search{padding:10px 16px;border:1px solid #d1d5db;border-radius:999px;font-size:1rem;min-width:min(320px,80vw)}
+  .layout{display:flex;max-width:1280px;margin:0 auto;padding:24px 20px 60px;gap:28px;align-items:flex-start}
+  nav{width:210px;flex:none;position:sticky;top:96px}
+  nav h2{font-size:.85rem;color:#888;margin:0 0 10px;letter-spacing:.1em}
+  nav button{display:flex;justify-content:space-between;width:100%;padding:12px 14px;margin-bottom:6px;border:0;border-radius:10px;background:transparent;font-size:1rem;cursor:pointer;text-align:left}
+  nav button:hover{background:#eef2f7}
+  nav button.active{background:#16a34a;color:#fff;font-weight:700}
+  nav button .count{opacity:.75;font-size:.9rem}
+  main{flex:1;min-width:0}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .tags button{padding:7px 14px;border:1px solid #d1d5db;background:#fff;border-radius:999px;cursor:pointer;font-size:.9rem}
+  .tags button.active{background:#111827;color:#fff;border-color:#111827}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+  .card{background:#fff;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+  .cover{height:130px;padding:18px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+  .cover .cat{font-size:.78rem;opacity:.9;margin-bottom:6px}
+  .cover .big{font-size:1.28rem;font-weight:800;line-height:1.35}
+  .math .cover{background:linear-gradient(135deg,#4f46e5,#2563eb)}
+  .life .cover{background:linear-gradient(135deg,#b45309,#92400e)}
+  .teaching .cover{background:linear-gradient(135deg,#0f766e,#16a34a)}
+  .body{padding:16px 18px 18px}
+  .body h3{margin:0 0 8px;font-size:1.05rem;line-height:1.45}
+  .body p{margin:0;color:#555;font-size:.92rem;line-height:1.65}
+  .meta{margin-top:14px;font-size:.85rem;color:#888;display:flex;justify-content:space-between}
+  .go{color:#16a34a;font-weight:700}
+  .empty{color:#777;padding:40px 0;text-align:center;display:none}
+  footer{text-align:center;color:#999;font-size:.85rem;padding:24px}
+  @media(max-width:760px){
+    .layout{flex-direction:column;padding:16px}
+    nav{width:100%;position:static;display:flex;flex-wrap:wrap;gap:6px}
+    nav h2{width:100%}
+    nav button{width:auto;padding:9px 14px;border:1px solid #d1d5db;background:#fff;border-radius:999px}
+    nav button .count{margin-left:6px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><span>●</span> 互動小程式總入口</h1>
+    <p>數學・生活・教學，三個分類一次找齊</p>
+  </div>
+  <input class="search" id="search" type="search" placeholder="搜尋程式名稱或關鍵字…">
+</header>
+
+<div class="layout">
+  <nav id="cats">
+    <h2>程式分類</h2>
+    <button data-cat="all" class="active">全部 <span class="count" data-count="all"></span></button>
+    <button data-cat="math">📐 數學 <span class="count" data-count="math"></span></button>
+    <button data-cat="life">🏠 生活 <span class="count" data-count="life"></span></button>
+    <button data-cat="teaching">🏫 教學 <span class="count" data-count="teaching"></span></button>
+  </nav>
+
+  <main>
+    <div class="tags" id="tags"></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">找不到符合的程式，換個關鍵字試試。</p>
+  </main>
+</div>
+
+<footer>數學・生活・教學互動小程式｜點卡片即可開啟使用</footer>
+
+<script>
+const APPS = [
+  {cat:"math", catName:"數學", title:"排列組合互動教室", desc:"相同物排列為什麼要除以階乘？走捷徑的雙解法：相同物算法 × 加法原理，還有障礙物進階模式。", tags:["排列","相同物","走捷徑"], url:"math-interactive/permutations/"},
+  {cat:"math", catName:"數學", title:"1. 不同物直線排列", desc:"不同物品排成一列有幾種排法？從乘法原理認識階乘。", tags:["排列","階乘"], url:"math-interactive/permutations/distinct/"},
+  {cat:"math", catName:"數學", title:"2. 有相鄰物的直線排列", desc:"指定物品必須相鄰時，用捆綁法把相鄰物看成一個大單位。", tags:["排列","捆綁法"], url:"math-interactive/permutations/adjacent/"},
+  {cat:"math", catName:"數學", title:"3. 有物品不能相鄰的直線排列", desc:"指定物品不能相鄰時，用插空法把物品插入空隙中。", tags:["排列","插空法"], url:"math-interactive/permutations/non-adjacent/"},
+  {cat:"math", catName:"數學", title:"4. 有相同物的直線排列", desc:"有相同物品時，排列數為什麼要除以相同物的階乘？", tags:["排列","相同物"], url:"math-interactive/permutations/identical/"},
+  {cat:"math", catName:"數學", title:"5. 走捷徑的解法", desc:"格子街道走捷徑有幾種走法？相同物排列與加法原理雙解法。", tags:["走捷徑","加法原理"], url:"math-interactive/permutations/shortest-path/"},
+  {cat:"math", catName:"數學", title:"6. 順序不變視為相同物", desc:"順序固定不變的物品，可以視為相同物來計算排列數。", tags:["排列","相同物"], url:"math-interactive/permutations/fixed-order/"},
+  {cat:"life", catName:"生活", title:"文王卦・六爻納甲起卦與排盤", desc:"手動擲幣或電腦協助逐爻起卦，完整排盤與白話解讀。", tags:["占卜","六爻","文王卦"], url:"life/wenwang-gua/"},
+  {cat:"teaching", catName:"教學", title:"學生期末評語產生器", desc:"40 字精簡版，支援離線模板與 AI 產生評語，可匯入 Excel。", tags:["評語","班級經營","AI"], url:"teaching/final-comments/"}
+];
+
+let curCat = "all", curTag = "", query = "";
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+
+document.querySelectorAll("[data-count]").forEach(el => {
+  const c = el.dataset.count;
+  el.textContent = c === "all" ? APPS.length : APPS.filter(a => a.cat === c).length;
+});
+
+const allTags = [...new Set(APPS.flatMap(a => a.tags))];
+const tagsEl = document.getElementById("tags");
+tagsEl.innerHTML = allTags.map(t =>
+  `<button data-tag="${t}"># ${t} ${APPS.filter(a => a.tags.includes(t)).length}</button>`).join("");
+tagsEl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  curTag = curTag === b.dataset.tag ? "" : b.dataset.tag;
+  tagsEl.querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.tag === curTag));
+  render();
+});
+
+document.getElementById("cats").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  curCat = b.dataset.cat;
+  document.querySelectorAll("#cats button").forEach(x => x.classList.toggle("active", x === b));
+  render();
+});
+
+document.getElementById("search").addEventListener("input", e => { query = e.target.value.trim(); render(); });
+
+function render(){
+  const list = APPS.filter(a =>
+    (curCat === "all" || a.cat === curCat) &&
+    (!curTag || a.tags.includes(curTag)) &&
+    (!query || (a.title + a.desc + a.tags.join(" ")).includes(query))
+  );
+  grid.innerHTML = list.map(a => `
+    <a class="card ${a.cat}" href="${a.url}">
+      <div class="cover"><div class="cat">${a.catName}類</div><div class="big">${a.title}</div></div>
+      <div class="body">
+        <h3>${a.title}</h3>
+        <p>${a.desc}</p>
+        <div class="meta"><span>${a.tags.map(t => "#" + t).join(" ")}</span><span class="go">開啟 →</span></div>
+      </div>
+    </a>`).join("");
+  empty.style.display = list.length ? "none" : "block";
+}
+render();
+</script>
+</body>
+</html>
